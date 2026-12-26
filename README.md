@@ -18,6 +18,31 @@ ctest
 
 If you have trouble picking up the MPI vendor you can simply pass the flag `cmake -DMPI_VENDOR=XYZ`. For now, based on Jeff's Makefiles, the spellings needed for the compiler flags are `-DMPI_VENDOR=MPICH` and `-DMPI_VENDOR=OPEN_MPI`
 
+### Building with fpm
+
+The library can also be built with the [Fortran package manager](https://fpm.fortran-lang.org) (0.14 or later).
+Set `FPM_CC` to the MPI C compiler wrapper, because the C sources need `mpi.h`:
+
+```
+FPM_CC=mpicc fpm build                    # Open MPI (default)
+FPM_CC=mpicc fpm build --profile mpich    # MPICH and derivatives
+```
+
+Set `FPM_FC` to choose the Fortran compiler.  If it is not from the same family as the C compiler, also point
+`FPM_CFLAGS` at the directory with its `ISO_Fortran_binding.h`, e.g. `FPM_CFLAGS=-I/path/to/include`.
+
+To use Vapaa in your own fpm package, add it to your `fpm.toml` and build with `FPM_CC=mpicc` as above:
+
+```toml
+[dependencies]
+vapaa = { git = "https://github.com/ivan-pi/vapaa", branch = "update-mpi5-abi-constants" }
+```
+
+For MPICH and derivatives, add `profile = "mpich"` to that entry.
+Do not also add fpm's built-in `mpi` dependency, as it can bring in the MPI library's own `mpi` and `mpi_f08` modules.
+If the linker does not find the MPI library, set `FPM_LDFLAGS=-L/path/to/mpi/lib`.
+The tests are not available through fpm; use CMake for those.
+
 ## Design limitations
 
 1. The Fortran MPI profiling interface is not supported.  All Fortran MPI procedures call their C MPI counterparts, so all profiling information will be obtained as if the application calls MPI from C directly.
