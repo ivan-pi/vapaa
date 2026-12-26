@@ -1,0 +1,36 @@
+name = "vapaa"
+version = "0.0.0"
+license = "MIT"
+description = "Fortran MPI bindings (mpi_f08, mpi and mpif.h) on top of the MPI C API"
+homepage = "https://github.com/jeffhammond/vapaa"
+
+# The C sources need mpi.h: build with the MPI C wrapper, e.g. FPM_CC=mpicc.
+# Do not add fpm's "mpi" dependency, whose Fortran flags can bring in the MPI
+# library's own mpi and mpi_f08 modules, which this package replaces.
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false  # tests/ is built by CMake: fpm would link its C programs into every test
+link = ["mpi"]
+
+[install]
+library = true
+
+[library]
+source-dir = "source"
+include-dir = "source"
+
+[fortran]
+implicit-external = true
+
+[features]
+cfi.preprocess.cpp.macros = ["HAVE_CFI"]
+openmpi.preprocess.cpp.macros = ["OPEN_MPI"]
+mpich.preprocess.cpp.macros = ["MPICH"]
+compiler.lfortran.flags = "--separate-compilation --mangle=underscore-ext"
+
+[profiles]
+default = ["cfi", "openmpi", "compiler"]
+openmpi = ["cfi", "openmpi", "compiler"]
+mpich = ["cfi", "mpich", "compiler"]
